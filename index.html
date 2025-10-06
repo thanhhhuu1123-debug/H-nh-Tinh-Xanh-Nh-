@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hành Động Xanh Nhỏ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0; background: linear-gradient(135deg, #D6F7E6 0%, #C2E9FB 100%);
+      font-family: 'Quicksand', Arial, sans-serif;
+      color: #234;
+      min-height: 100vh;
+    }
+    header {
+      background: #85e2b3;
+      padding: 32px 20px 24px 20px;
+      text-align: center;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: 0 4px 24px #0002;
+    }
+    .title {
+      font-size: 2.3em;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #21795b;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1.2em;
+      color: #2c7a68;
+      margin-bottom: 0;
+    }
+    .intro {
+      margin: 24px auto 32px auto;
+      padding: 20px;
+      background: #fff9;
+      border-radius: 18px;
+      max-width: 700px;
+      box-shadow: 0 2px 12px #0001;
+      font-size: 1.1em;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .characters {
+      display: flex;
+      justify-content: center;
+      gap: 36px;
+      margin: 24px 0 30px 0;
+    }
+    .character {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 2px 8px #0001;
+      padding: 18px 16px 10px 16px;
+      width: 120px; min-width: 110px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .character:hover { transform: translateY(-8px) scale(1.04); }
+    .character-emoji {
+      font-size: 3em;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .character-name {
+      font-size: 1.1em;
+      font-weight: bold;
+      color: #21897e;
+    }
+    .character-popup {
+      display: none;
+      position: absolute; left: 50%; top: 110%;
+      transform: translateX(-50%);
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px #0003;
+      padding: 16px;
+      min-width: 240px;
+      z-index: 2;
+      animation: fadeInPopup .35s;
+    }
+    @keyframes fadeInPopup { from{opacity:0;transform:translateY(30px);} to{opacity:1;} }
+    .character-popup .popup-title {
+      font-weight: bold;
+      font-size: 1em;
+      margin-bottom: 6px;
+      color: #21795b;
+    }
+    .character-popup .popup-desc, .character-popup .popup-waste {
+      font-size: 0.99em;
+      color: #444;
+      min-height: 40px;
+      border-right: 2px solid #21795b;
+      white-space: pre-line;
+      animation: blink-caret 1s steps(1) infinite;
+      margin-bottom: 6px;
+    }
+    .character-popup .popup-waste {margin-top: 10px;}
+    @keyframes blink-caret { 50% { border-color: transparent; } }
+    .waste-info {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      max-width: 900px;
+      margin: 32px auto 32px auto;
+    }
+    .waste-box {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px #0001;
+      width: 270px;
+      padding: 20px 18px;
+      min-height: 250px;
+      transition: box-shadow 0.2s;
+      position: relative;
+      cursor: pointer;
+    }
+    .waste-box:hover { box-shadow: 0 6px 18px #0002; }
+    .waste-title {
+      font-weight: bold;
+      font-size: 1.13em;
+      color: #256e6c;
+      margin-bottom: 8px;
+    }
+    .waste-list, .waste-howto {
+      min-height: 48px;
+      border-right: 2px solid #21795b;
+      white-space: pre-line;
+      animation: blink-caret 1s steps(1) infinite;
+    }
+    .waste-howto {
+      margin-top: 8px;
+      font-size: 0.97em;
+      color: #4e5b5b;
+    }
+    .challenge-section {
+      background: #E6F9F0;
+      border-radius: 26px;
+      max-width: 700px;
+      margin: 40px auto 40px auto;
+      padding: 28px 22px;
+      box-shadow: 0 4px 24px #0001;
+    }
+    .challenge-title {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #1c6f60;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .question-box {
+      background: #fff;
+      padding: 18px 14px 14px 14px;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px #0001;
+      margin-bottom: 20px;
+      min-height: 120px;
+      transition: box-shadow 0.25s;
+      text-align: center;
+    }
+    .question {
+      font-size: 1.1em;
+      font-weight: 500;
+      margin-bottom: 14px;
+      color: #21795b;
+    }
+    .answers { display: flex; flex-direction: column; gap: 10px; }
+    .answer-btn {
+      background: #f7f7ff;
+      border: 2px solid #bfe3d1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.18s, border 0.18s;
+      color: #256e6c;
+    }
+    .answer-btn.selected {
+      background: #a4f0c2;
+      border: 2px solid #21b788;
+      color: #115e4c;
+    }
+    .answer-btn.correct { background: #b3f3c2; border: 2px solid #20b96b; color: #115e4c;}
+    .answer-btn.incorrect { background: #fff0f0; border: 2px solid #ff8787; color: #bb2222;}
+    .answer-result {
+      font-size: 1.05em;
+      font-weight: bold;
+      margin-top: 12px;
+      color: #2b7a0b;
+      min-height: 24px;
+    }
+    .next-btn {
+      margin-top: 20px;
+      background: #21b788;
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 24px;
+      font-size: 1em;
+      cursor: pointer;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: background 0.18s;
+    }
+    .next-btn:hover { background: #18896d; }
+    .score-box {
+      background: #fff;
+      padding: 20px 16px;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px #0002;
+      text-align: center;
+      margin-top: 20px;
+      animation: fadeInPopup .4s;
+    }
+    .score-title {
+      font-size: 1.25em;
+      font-weight: bold;
+      color: #21795b;
+      margin-bottom: 10px;
+    }
+    .score-result {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #21897e;
+      margin-bottom: 10px;
+    }
+    .score-feedback {
+      font-size: 1.1em;
+      font-weight: 500;
+      color: #2c7a68;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .waste-info { flex-direction: column; align-items: center; gap: 20px;}
+      .waste-box { width: 96%; }
+      .characters { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">Hành Động Xanh Nhỏ</div>
+    <div class="subtitle">Cùng Đại Bạo, Hoa Hoa, Tiểu Mễ phân loại rác thật đúng nhé!</div>
+  </header>
+
+  <div class="intro">
+    <strong>Chào mừng bạn đến với hành trình xanh cùng 3 người bạn đáng yêu:</strong><br>
+    <span class="char-intro" data-char="daibao"><span class="character-emoji">🌿</span> <b>Đại Bạo</b></span>,
+    <span class="char-intro" data-char="hoahoa"><span class="character-emoji">🌷</span> <b>Hoa Hoa</b></span>,
+    <span class="char-intro" data-char="tieme"><span class="character-emoji">🌱</span> <b>Tiểu Mễ</b></span>.<br>
+    <span id="intro-typewriter"></span>
+  </div>
+
+  <div class="characters">
+    <div class="character" data-char="daibao">
+      <div class="character-emoji">🌿</div>
+      <div class="character-name">Đại Bạo</div>
+      <div class="character-popup" id="popup-daibao">
+        <div class="popup-title">🌿 Đại Bạo</div>
+        <div class="popup-desc"></div>
+        <div class="popup-waste"></div>
+      </div>
+    </div>
+    <div class="character" data-char="hoahoa">
+      <div class="character-emoji">🌷</div>
+      <div class="character-name">Hoa Hoa</div>
+      <div class="character-popup" id="popup-hoahoa">
+        <div class="popup-title">🌷 Hoa Hoa</div>
+        <div class="popup-desc"></div>
+        <div class="popup-waste"></div>
+      </div>
+    </div>
+    <div class="character" data-char="tieme">
+      <div class="character-emoji">🌱</div>
+      <div class="character-name">Tiểu Mễ</div>
+      <div class="character-popup" id="popup-tieme">
+        <div class="popup-title">🌱 Tiểu Mễ</div>
+        <div class="popup-desc"></div>
+        <div class="popup-waste"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="waste-info">
+    <div class="waste-box"
+      data-list="• Thức ăn thừa, rau củ, vỏ trái cây 🍌🥬
+• Lá cây, cành cây nhỏ 🌿
+• Bã cà phê, túi lọc trà, vỏ trứng, xương nhỏ"
+      data-howto="Có thể tạo thành phân hữu cơ.
+Giảm lượng rác thải ra môi trường.">
+      <div class="waste-title">♻️ Rác hữu cơ (dễ phân hủy)</div>
+      <div class="waste-list"></div>
+      <div class="waste-howto"></div>
+    </div>
+    <div class="waste-box"
+      data-list="• Giấy, bìa carton 📄📦
+• Nhựa sạch (chai nước, hộp nhựa) 🧴
+• Kim loại (lon nước, đồ nhôm, sắt) 🥫
+• Thủy tinh (chai lọc thủy tinh, mảnh thủy tinh sạch) 🍶"
+      data-howto="Dọn dẹp, phân loại riêng, bán cho đơn vị thu gom hoặc đưa vào chế độ tái chế.
+Giúp tiết kiệm tài nguyên và giảm ô nhiễm.">
+      <div class="waste-title">🔵 Rác tái chế (có thể tái sử dụng)</div>
+      <div class="waste-list"></div>
+      <div class="waste-howto"></div>
+    </div>
+    <div class="waste-box"
+      data-list="• Gốm sứ vỡ 🏺, tàn thuốc lá, băng vệ sinh, khẩu trang 😷
+• Túi ni lông bẩn, bao bì dính dầu mỡ 🗑️
+• Găng tay, bút, sơn, các loại rác hỗn tạp chất khó phân tích"
+      data-howto="Chọn thùng rác “còn lại” để đơn vị môi trường thu gom và xử lý an toàn.
+Không trộn với rác tái chế để tránh ô nhiễm.">
+      <div class="waste-title">⚫ Rác còn lại (khó tái chế, không phân hủy)</div>
+      <div class="waste-list"></div>
+      <div class="waste-howto"></div>
+    </div>
+  </div>
+
+  <div class="challenge-section" id="quiz">
+    <div class="challenge-title">
+      <span class="character-emoji" id="quiz-character">🌿</span> Thử thách phân loại rác cùng bạn nhỏ!
+    </div>
+    <div class="question-box">
+      <div class="question" id="quiz-question"></div>
+      <div class="answers" id="quiz-answers"></div>
+      <div class="answer-result" id="quiz-result"></div>
+      <button class="next-btn" id="next-btn" style="display:none;">Câu tiếp theo</button>
+    </div>
+    <div class="score-box" id="score-box" style="display:none;">
+      <div class="score-title">Kết quả của bạn</div>
+      <div class="score-result" id="score-result"></div>
+      <div class="score-feedback" id="score-feedback"></div>
+      <button class="next-btn" onclick="restartQuiz()">Làm lại thử thách</button>
+    </div>
+  </div>
+
+  <script>
+    // Typewriter function
+    function typeWriter(element, text, speed = 22, done) {
+      element.innerHTML = '';
+      let i = 0;
+      element.style.borderRight = "2px solid #21795b";
+      function typing() {
+        if (i < text.length) {
+          // replace \n with <br> for HTML
+          if (text.charAt(i) === "\n") {
+            element.innerHTML += "<br>";
+          } else {
+            element.innerHTML += text.charAt(i);
+          }
+          i++;
+          setTimeout(typing, speed);
+        } else {
+          element.style.borderRight = "none";
+          if (typeof done === "function") done();
+        }
+      }
+      typing();
+    }
+
+    // Intro typewriter
+    const introText = `Bạn đã sẵn sàng trở thành người hùng môi trường? Hãy cùng ba người bạn đáng yêu khám phá cách phân loại rác đơn giản, bảo vệ Trái Đất xanh với những hành động nhỏ mỗi ngày!`;
+    let introIndex = 0;
+    function typeIntro() {
+      if (introIndex < introText.length) {
+        document.getElementById('intro-typewriter').innerHTML += introText.charAt(introIndex);
+        introIndex++;
+        setTimeout(typeIntro, 24);
+      }
+    }
+
+    // Waste boxes typewriter on page load
+    function typeWasteBoxes() {
+      document.querySelectorAll('.waste-box').forEach((box, idx) => {
+        let list = box.getAttribute('data-list');
+        let howto = box.getAttribute('data-howto');
+        let listEl = box.querySelector('.waste-list');
+        let howtoEl = box.querySelector('.waste-howto');
+        listEl.innerHTML = ""; howtoEl.innerHTML = "";
+        setTimeout(() => {
+          typeWriter(listEl, list, 16, () => typeWriter(howtoEl, howto, 19));
+        }, idx * 500);
+        // Gắn lại chạy chữ khi click vào box
+        box.onclick = function(e){
+          typeWriter(listEl, list, 14, () => typeWriter(howtoEl, howto, 17));
+        }
+      });
+    }
+
+    // Nhóm rác và mô tả tương ứng cho mỗi nhân vật (KHÔNG có HTML tag)
+    const charDesc = {
+      daibao: "Chiến binh xanh mạnh mẽ, dẫn đầu hành động bảo vệ môi trường và truyền cảm hứng phân loại rác đúng cách!",
+      hoahoa: "Đóa hoa rực rỡ, lan tỏa tình yêu thiên nhiên, luôn nhắc nhở mọi người giữ gìn môi trường sạch đẹp.",
+      tieme: "Bé mầm non vui vẻ, luôn tò mò học hỏi, thích chia sẻ kiến thức phân loại rác với bạn nhỏ khắp nơi!"
+    };
+    const charWaste = {
+      daibao: "🌿 Đại Bạo - Rác hữu cơ:\nLà loại rác có nguồn gốc từ thực vật và động vật, dễ phân hủy sinh học.\nVí dụ: Thức ăn thừa, rau củ, vỏ trái cây, lá cây, bã cà phê, vỏ trứng, xương nhỏ...\n✅ Xử lý: Có thể tạo thành phân hữu cơ, giảm lượng rác thải ra môi trường.",
+      hoahoa: "🌷 Hoa Hoa - Rác còn lại:\nLà loại rác khó tái chế hoặc không phân hủy tự nhiên, phải xử lý đốt hoặc chôn lấp.\nVí dụ: Gốm sứ vỡ, tàn thuốc lá, băng vệ sinh, khẩu trang, túi ni lông bẩn...\n✅ Xử lý: Chọn thùng rác “còn lại” để xử lý an toàn, không trộn với rác tái chế.",
+      tieme: "🌱 Tiểu Mễ - Rác tái chế:\nLà loại rác có thể thu gom, tái chế để sản xuất sản phẩm mới.\nVí dụ: Giấy, bìa carton, nhựa sạch, lon nước, thủy tinh sạch...\n✅ Xử lý: Phân loại riêng, bán cho đơn vị thu gom hoặc đưa vào chế độ tái chế."
+    };
+
+    // Character popup
+    document.querySelectorAll('.character').forEach(char => {
+      char.addEventListener('click', function(e) {
+        document.querySelectorAll('.character-popup').forEach(p => p.style.display = 'none');
+        let charKey = this.getAttribute('data-char');
+        let popup = this.querySelector('.character-popup');
+        let descEl = popup.querySelector('.popup-desc');
+        let wasteEl = popup.querySelector('.popup-waste');
+        popup.style.display = 'block';
+        typeWriter(descEl, charDesc[charKey], 22, () => {
+          typeWriter(wasteEl, charWaste[charKey], 18);
+        });
+        setTimeout(() => {
+          document.addEventListener('mousedown', hidePopups, { once: true });
+        }, 100);
+        function hidePopups(event) {
+          if (!popup.contains(event.target) && !char.contains(event.target)) {
+            popup.style.display = 'none';
+          }
+        }
+      });
+    });
+
+    // Click on intro character name to show popup
+    document.querySelectorAll('.char-intro').forEach(el => {
+      el.style.textDecoration = "underline dotted #21897e";
+      el.style.cursor = "pointer";
+      el.onclick = function() {
+        document.querySelectorAll('.character-popup').forEach(p => p.style.display = 'none');
+        let id = "popup-" + el.dataset.char;
+        let charBox = document.querySelector('.character[data-char="'+el.dataset.char+'"]');
+        let popup = document.getElementById(id);
+        let descEl = popup.querySelector('.popup-desc');
+        let wasteEl = popup.querySelector('.popup-waste');
+        popup.style.display = 'block';
+        typeWriter(descEl, charDesc[el.dataset.char], 22, () => {
+          typeWriter(wasteEl, charWaste[el.dataset.char], 18);
+        });
+        setTimeout(() => {
+          document.addEventListener('mousedown', hidePopups, { once: true });
+        }, 100);
+        function hidePopups(event) {
+          if (!popup.contains(event.target) && !charBox.contains(event.target) && !el.contains(event.target)) {
+            popup.style.display = 'none';
+          }
+        }
+      }
+    });
+
+    // Quiz logic
+    const quizData = [
+      {
+        char: "hoahoa",
+        q: "Vỏ hộp sữa giấy sau khi dùng xong nên bỏ vào loại rác nào?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 1
+      },
+      {
+        char: "tieme",
+        q: "Xương động vật đã nấu chín nên thải vào đâu?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 0
+      },
+      {
+        char: "daibao",
+        q: "Pin cũ đã hết điện nên bỏ vào loại rác nào?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 3
+      },
+      {
+        char: "hoahoa",
+        q: "Chai nhựa nước rỗng nên bỏ vào loại rác nào?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 1
+      },
+      {
+        char: "daibao",
+        q: "Giấy Kevin dầu mỡ (ví dụ giấy bánh pizza) nên bỏ vào đâu?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 2
+      },
+      {
+        char: "tieme",
+        q: "Vỏ trái cây sau khi ăn xong nên bỏ vào loại rác nào?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 0
+      },
+      {
+        char: "hoahoa",
+        q: "Vỏ lon bia sạch nên bỏ vào đâu?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 1
+      },
+      {
+        char: "tieme",
+        q: "Băng cá nhân đã dùng xong nên đi vào đâu?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 2
+      },
+      {
+        char: "hoahoa",
+        q: "Bình xịt cũ (như bình xịt khử mùi, bình thuốc trừ sâu) nên bỏ vào loại rác nào?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 3
+      },
+      {
+        char: "daibao",
+        q: "Vải vụn, quần cũ nhưng không thể tái sử dụng được nên bỏ vào đâu?",
+        a: ["A. Rác hữu cơ", "B. Rác tái chế", "C. Rác còn lại", "D. Rác nguy hiểm"],
+        correct: 2
+      }
+    ];
+
+    const charEmojis = {
+      daibao: "🌿",
+      hoahoa: "🌷",
+      tieme: "🌱"
+    };
+
+    let currentQ = 0, score = 0, answered = false;
+
+    function showQuestion() {
+      document.getElementById('score-box').style.display = 'none';
+      let q = quizData[currentQ];
+      document.getElementById('quiz-character').textContent = charEmojis[q.char];
+      // Typewriter cho câu hỏi:
+      let questionEl = document.getElementById('quiz-question');
+      questionEl.innerHTML = "";
+      typeWriter(questionEl, q.q, 16);
+
+      let answersHTML = "";
+      q.a.forEach((ans, idx) => {
+        answersHTML += `<button class="answer-btn" id="ans${idx}" onclick="selectAnswer(${idx})">${ans}</button>`;
+      });
+      document.getElementById('quiz-answers').innerHTML = answersHTML;
+      document.getElementById('quiz-result').textContent = "";
+      document.getElementById('next-btn').style.display = "none";
+      answered = false;
+    }
+
+    window.selectAnswer = function(idx) {
+      if (answered) return;
+      answered = true;
+      let q = quizData[currentQ];
+      document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+        btn.classList.remove('selected');
+        if(i === q.correct) btn.classList.add('correct');
+        else if(i === idx) btn.classList.add('incorrect');
+      });
+      let result = (idx === q.correct) ? "Chính xác! 🎉" : `Chưa đúng rồi 😅 Đáp án đúng là: "${q.a[q.correct].slice(3)}"`;
+      let resultEl = document.getElementById('quiz-result');
+      typeWriter(resultEl, result, 18);
+      if (idx === q.correct) score++;
+      document.getElementById('next-btn').style.display = "inline-block";
+    };
+
+    document.getElementById('next-btn').onclick = function() {
+      currentQ++;
+      if(currentQ < quizData.length) showQuestion();
+      else showScore();
+    };
+
+    function showScore() {
+      document.getElementById('quiz-question').textContent = "";
+      document.getElementById('quiz-answers').innerHTML = "";
+      document.getElementById('quiz-result').textContent = "";
+      document.getElementById('next-btn').style.display = "none";
+      document.getElementById('score-box').style.display = "block";
+      document.getElementById('score-result').textContent = `${score} / ${quizData.length} điểm`;
+      let feedback = "";
+      if (score >= 9) feedback = "🌟 Xuất sắc – Hiểu biết rất tốt về phân loại rác!";
+      else if (score >= 7) feedback = "👍 Tốt – Biết khá nhiều, cần chú ý một số loại rác đặc biệt.";
+      else if (score >= 5) feedback = "😃 Trung bình – Cần học thêm về phân loại rác và tác hại của rác.";
+      else feedback = "⛔ Cần cải thiện – Hiểu biết còn hạn chế, dễ gây ô nhiễm môi trường!";
+      document.getElementById('score-feedback').textContent = feedback;
+    }
+
+    window.restartQuiz = function() {
+      currentQ = 0; score = 0;
+      showQuestion();
+    }
+
+    // On load
+    window.onload = function() {
+      typeIntro();
+      setTimeout(typeWasteBoxes, 400);
+      showQuestion();
+    };
+  </script>
+</body>
+</html>
